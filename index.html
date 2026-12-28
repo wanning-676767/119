@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>盘锦市119消防接警调度系统</title>
+<style>
+*{box-sizing:border-box;font-family:'Segoe UI','Microsoft YaHei',system-ui,sans-serif;margin:0;padding:0}
+body{background:#0a1118;min-height:100vh;display:flex;justify-content:center;align-items:center;padding:10px;color:#e8eef5;overflow-x:hidden}
+.system{max-width:1700px;width:100%;height:calc(100vh - 20px);max-height:900px;background:#0d1a26;border-radius:16px;box-shadow:0 0 0 1px #243a4e,0 20px 60px rgba(0,0,0,.8);padding:12px;display:flex;flex-direction:column;gap:10px;overflow:hidden}
+.topbar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding:8px 12px;background:linear-gradient(90deg,#122636,#0d1a26);border-radius:10px;border:1px solid #243a4e;flex-shrink:0;position:relative}
+.brand{display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-width:0}
+.badge-svg{width:46px;height:46px;flex-shrink:0;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,.6);border:1px solid #e6b800;display:block;background:#c00}
+.brand-text{display:flex;flex-direction:column;line-height:1.3;min-width:0;flex:1}
+.brand-motto{font-size:.6rem;color:#e8c87a;letter-spacing:1px;font-weight:700;white-space:normal;word-break:keep-all}
+.brand-title{font-size:.84rem;font-weight:600;color:#b8d4ea;white-space:normal}
+.brand-title .city{color:#f1c40f;font-weight:800}
+.brand-service{padding:2px 10px;border-left:2px solid #c0392b;font-family:'KaiTi','STKaiti',serif;font-size:.76rem;color:#e8c87a;font-weight:700;letter-spacing:2px;white-space:nowrap;text-shadow:0 0 6px rgba(241,196,15,.3)}
+.hud{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.hud-i{background:#16293a;padding:4px 9px;border-radius:6px;font-size:.7rem;color:#8fb3cf;border:1px solid #243a4e;display:flex;align-items:center;gap:4px;white-space:nowrap}
+.hud-i b{color:#f1c40f;font-family:'Consolas',monospace}
+.hud-i.red b{color:#e74c3c}
+.hud-i.police b{color:#5b9bd5}
+.hud-i.med b{color:#e74c3c}
+.sound-box{display:flex;align-items:center;gap:4px;background:#16293a;padding:3px 8px;border-radius:6px;border:1px solid #243a4e}
+.sound-box button{background:none;border:none;color:#8fb3cf;font-size:.9rem;cursor:pointer;padding:0}
+.sound-box button.off{opacity:.35}
+.sound-box input{width:48px;accent-color:#e67e22}
+.main{display:grid;grid-template-columns:240px 1fr 340px;gap:10px;flex:1;min-height:0;overflow:hidden}
+.panel{background:#10222f;border-radius:12px;border:1px solid #243a4e;display:flex;flex-direction:column;overflow:hidden;min-height:0}
+.panel-head{padding:7px 10px;background:#14293a;border-bottom:1px solid #243a4e;font-size:.68rem;color:#7fa8c9;letter-spacing:1.2px;font-weight:600;display:flex;justify-content:space-between;align-items:center;flex-shrink:0}
+.panel-head .tag{background:#0d1a26;padding:1px 7px;border-radius:5px;font-size:.62rem;color:#e67e22;border:1px solid #3a2a1a}
+.panel-head .tag.police{color:#5b9bd5;border-color:#1e3a5a}
+.panel-head .tag.med{color:#e74c3c;border-color:#3a1a1a}
+.panel-body{padding:8px;flex:1;overflow-y:auto;min-height:0}
+.panel-body::-webkit-scrollbar{width:5px}
+.panel-body::-webkit-scrollbar-thumb{background:#243a4e;border-radius:3px}
+.q-item{background:#16293a;border-radius:8px;padding:7px 9px;margin-bottom:6px;border:1px solid #243a4e;cursor:pointer;transition:.15s;position:relative;display:flex;align-items:center;gap:7px}
+.q-item:hover{background:#1c3549;border-color:#3a5a75}
+.q-item.urgent{border-left:3px solid #e74c3c;background:#2a1f24}
+.q-item.normal{border-left:3px solid #f39c12}
+.q-item.minor{border-left:3px solid #27ae60}
+.q-item .ico{font-size:1.1rem;flex-shrink:0;display:inline-block}
+.q-item.ring .ico{animation:shake .45s infinite}
+@keyframes shake{0%,100%{transform:rotate(0)}25%{transform:rotate(14deg)}75%{transform:rotate(-14deg)}}
+.q-main{flex:1;min-width:0}
+.q-num{font-size:.72rem;color:#ffb347;font-weight:600;font-family:'Consolas',monospace}
+.q-loc{font-size:.65rem;color:#8fb3cf;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.q-wait{font-size:.62rem;color:#f1c40f;font-family:'Consolas',monospace;background:#0d1a26;padding:1px 5px;border-radius:4px;flex-shrink:0}
+.q-lv{position:absolute;top:-4px;right:-4px;font-size:.55rem;padding:1px 5px;border-radius:4px;font-weight:700}
+.lv1{background:#27ae60;color:#fff}.lv2{background:#f39c12;color:#fff}.lv3{background:#e74c3c;color:#fff}
+.q-empty{color:#3e5a72;text-align:center;padding:24px 0;font-size:.72rem;font-style:italic}
+.form-row{margin-bottom:7px}
+.form-row label{display:block;font-size:.64rem;color:#7fa8c9;margin-bottom:2px;font-weight:500}
+.form-row input,.form-row select,.form-row textarea{width:100%;background:#0d1a26;border:1px solid #243a4e;border-radius:6px;padding:5px 8px;color:#e8eef5;font-size:.76rem;outline:none;transition:.15s}
+.form-row input:focus,.form-row select:focus,.form-row textarea:focus{border-color:#e67e22;box-shadow:0 0 0 2px rgba(230,126,34,.2)}
+.form-row input:disabled,.form-row select:disabled,.form-row textarea:disabled{opacity:.45;cursor:not-allowed}
+.form-row textarea{resize:vertical;min-height:42px}
+.row2{display:flex;gap:6px}.row2 .form-row{flex:1}
+.lv-bar{display:flex;gap:5px;align-items:center;margin:4px 0;flex-wrap:wrap}
+.lv-tag{padding:2px 8px;border-radius:5px;font-size:.64rem;font-weight:700;cursor:pointer}
+.lv-tag.sel{outline:2px solid #fff;outline-offset:1px}
+.auto-hint{font-size:.66rem;color:#e67e22;min-height:14px;font-weight:600}
+.map-box{background:#0a1420;border-radius:8px;border:1px solid #243a4e;overflow:hidden;margin-top:6px;position:relative;height:155px;flex-shrink:0;cursor:grab}
+.map-box:active{cursor:grabbing}
+.map-viewport{position:absolute;inset:0;overflow:hidden;background:#07111a}
+.map-tiles{position:absolute;left:50%;top:50%;width:0;height:0}
+.map-tile{position:absolute;width:256px;height:256px;user-select:none;pointer-events:none}
+.map-marker{position:absolute;transform:translate(-50%,-100%);z-index:5;pointer-events:none;white-space:nowrap;font-size:10px;font-weight:700;padding:2px 6px;border-radius:4px;box-shadow:0 2px 8px rgba(0,0,0,.6)}
+.mk-fire{background:#e74c3c;color:#fff;border:1px solid #fff}
+.mk-station{background:#c0392b;color:#fff;border:1px solid #f1c40f}
+.mk-police{background:#2c5a8a;color:#fff;border:1px solid #8ab8e0}
+.mk-med{background:#1e8449;color:#fff;border:1px solid #7dcea0}
+.map-badge{position:absolute;top:4px;left:6px;background:rgba(13,26,38,.88);color:#8fb3cf;font-size:.58rem;padding:2px 6px;border-radius:4px;border:1px solid #243a4e;z-index:6;max-width:calc(100% - 90px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.map-zoom{position:absolute;right:6px;bottom:6px;display:flex;flex-direction:column;gap:4px;z-index:6}
+.map-zoom button{width:22px;height:22px;border-radius:4px;border:1px solid #2e4a63;background:rgba(13,26,38,.9);color:#8fb3cf;font-weight:700;cursor:pointer;line-height:1}
+.map-zoom button:hover{background:#1e3346}
+.res-grid{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.res-item{background:#16293a;border-radius:6px;padding:5px 7px;display:flex;align-items:center;justify-content:space-between;border:1px solid #243a4e}
+.res-item label{display:flex;align-items:center;gap:4px;font-size:.68rem;color:#b8d4ea;cursor:pointer}
+.res-item input{width:13px;height:13px;accent-color:#e67e22;cursor:pointer}
+.res-cnt{font-size:.62rem;color:#f39c12;font-family:'Consolas',monospace;font-weight:700}
+.coord-box{background:#0f2538;border-radius:8px;padding:7px;margin-top:6px;border-left:3px solid #5b9bd5}
+.coord-box.med{border-left-color:#e74c3c;background:#2a1818}
+.coord-box .ctitle{font-size:.68rem;color:#8ab8e0;font-weight:600;margin-bottom:4px;display:flex;justify-content:space-between;align-items:center}
+.coord-box.med .ctitle{color:#e88a8a}
+.coord-item{display:flex;align-items:center;justify-content:space-between;padding:3px 6px;border-radius:5px;background:#14293a;margin-bottom:3px;font-size:.68rem}
+.coord-item label{display:flex;align-items:center;gap:5px;color:#a8c8e0;cursor:pointer}
+.coord-item input{accent-color:#5b9bd5;width:12px;height:12px;cursor:pointer}
+.coord-box.med .coord-item input{accent-color:#e74c3c}
+.coord-item .cstatus{font-size:.62rem;color:#e67e22;font-weight:600}
+.coord-item .cstatus.ok{color:#2ecc71}
+.coord-btn{width:100%;margin-top:4px;border:none;padding:6px 10px;border-radius:6px;font-weight:700;font-size:.7rem;cursor:pointer;background:#1e3a5a;color:#8ab8e0;border:1px solid #2e5a7a}
+.coord-btn:hover:not(:disabled){background:#2a4a6b}
+.coord-btn:disabled{opacity:.35;cursor:not-allowed}
+.coord-box.med .coord-btn{background:#5a1e1e;color:#e88a8a;border-color:#7a2e2e}
+.dispatch-box{background:#0a1420;border-radius:8px;padding:7px;border-left:3px solid #e67e22;flex:1;min-height:80px;overflow-y:auto;max-height:140px;font-family:'Consolas',monospace;font-size:.66rem;line-height:1.5;color:#c8dcea;margin-top:6px}
+.dispatch-box .ph{color:#3e5a72;font-style:italic;text-align:center;padding:18px 0;font-family:'Segoe UI',sans-serif;font-size:.72rem}
+.log{background:#0a1420;border-radius:8px;padding:6px 10px;height:70px;overflow-y:auto;font-family:'Consolas',monospace;font-size:.66rem;color:#8fb3cf;border:1px solid #1a2d3d}
+.log-e{padding:1px 0;display:flex;gap:6px;border-bottom:1px solid #12202c}
+.log-t{color:#e67e22;min-width:52px}
+.log-e.sys .log-t{color:#5e8ab0}
+.log-e.err{color:#e74c3c}
+.log-e.police .log-t{color:#5b9bd5}
+.log-e.med .log-t{color:#e74c3c}
+.btns{display:flex;gap:7px;flex-wrap:wrap;flex-shrink:0}
+.btn{border:none;padding:8px 14px;border-radius:7px;font-weight:700;font-size:.76rem;cursor:pointer;transition:.15s;display:flex;align-items:center;justify-content:center;gap:4px;flex:1;min-width:100px;box-shadow:0 2px 0 rgba(0,0,0,.4)}
+.btn:active{transform:translateY(1px);box-shadow:0 1px 0 rgba(0,0,0,.4)}
+.btn:disabled{opacity:.35;cursor:not-allowed;transform:none}
+.btn-p{background:#e67e22;color:#fff}.btn-p:hover:not(:disabled){background:#d35400}
+.btn-g{background:#27ae60;color:#fff}.btn-g:hover:not(:disabled){background:#1e8449}
+.btn-s{background:#1e3346;color:#a8c8e0;border:1px solid #2e4a63}.btn-s:hover:not(:disabled){background:#16293a}
+.btn-police{background:#2c5a8a;color:#fff}.btn-police:hover:not(:disabled){background:#1e4a75}
+.btn-med{background:#8a2c2c;color:#fff}.btn-med:hover:not(:disabled){background:#6a1e1e}
+.banner{position:fixed;top:8px;right:12px;left:auto;background:linear-gradient(90deg,#c0392b,#e74c3c);color:#fff;text-align:center;padding:5px 14px;border-radius:999px;font-weight:800;letter-spacing:1px;font-size:.72rem;z-index:998;display:none;box-shadow:0 4px 14px rgba(0,0,0,.6);border:1px solid #ff8a80;animation:flash .8s infinite}
+@keyframes flash{0%,100%{opacity:1}50%{opacity:.78}}
+.banner.show{display:block}
+@media(max-width:1100px){
+  .system{height:auto;max-height:none}
+  .main{grid-template-columns:1fr;overflow:visible}
+  .panel-body{max-height:300px}
+  .banner{top:4px;right:6px;font-size:.65rem;padding:4px 10px}
+  .brand-motto{font-size:.56rem;letter-spacing:.4px}
+  .brand-title{font-size:.78rem}
+  .map-box{height:140px}
+}
+</style>
+</head>
+<body>
+<div class="banner" id="banner">🚨 三级警情 · 请立即处置</div>
+<div class="system">
+  <div class="topbar">
+    <div class="brand">
+      <svg class="badge-svg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+        <rect x="0" y="0" width="100" height="66" fill="#d40000"/>
+        <rect x="0" y="66" width="100" height="34" fill="#004b9b"/>
+        <path d="M22 62 C12 45 14 28 28 18 C20 34 22 48 30 58 Z" fill="#f5d000"/>
+        <path d="M78 62 C88 45 86 28 72 18 C80 34 78 48 70 58 Z" fill="#f5d000"/>
+        <path d="M50 14 L72 22 L72 46 C72 58 60 64 50 68 C40 64 28 58 28 46 L28 22 Z" fill="#d40000" stroke="#f5d000" stroke-width="4"/>
+        <g fill="#f5d000">
+          <polygon points="50,23 53,31 61,31 55,36 57,44 50,39 43,44 45,36 39,31 47,31"/>
+          <circle cx="40" cy="28" r="2.2"/>
+          <circle cx="60" cy="28" r="2.2"/>
+        </g>
+        <g stroke="#f5d000" stroke-width="3.2" stroke-linecap="round">
+          <line x1="38" y1="42" x2="62" y2="54"/>
+          <line x1="62" y1="42" x2="38" y2="54"/>
+        </g>
+        <circle cx="50" cy="48" r="4.5" fill="#d40000" stroke="#f5d000" stroke-width="2.2"/>
+        <text x="50" y="83" text-anchor="middle" fill="#f5d000" font-size="10.5" font-weight="800" font-family="Microsoft YaHei">中国消防</text>
+        <text x="50" y="94" text-anchor="middle" fill="#f5d000" font-size="5.2" font-weight="700" font-family="Arial">FIRE &amp; RESCUE</text>
+      </svg>
+      <div class="brand-text">
+        <div class="brand-motto">对党忠诚 纪律严明 赴汤蹈火 竭诚为民</div>
+        <div class="brand-title"><span class="city">盘锦市</span>消防接警调度系统</div>
+      </div>
+      <div class="brand-service">为人民服务</div>
+    </div>
+    <div class="hud">
+      <div class="hud-i">🕒 <b id="clock">00:00:00</b></div>
+      <div class="hud-i">📞 待接 <b id="qCount">0</b></div>
+      <div class="hud-i">✅ 已处理 <b id="doneCount">0</b></div>
+      <div class="hud-i red">❌ 漏接 <b id="missCount">0</b></div>
+      <div class="hud-i police">🚔 警务 <b id="policeCount">0</b></div>
+      <div class="hud-i med">🏥 医疗 <b id="medCount">0</b></div>
+      <div class="hud-i" style="cursor:pointer;border-color:#5b9bd5;color:#8ab8e0" id="transferBtn">📨 转入报警</div>
+      <div class="sound-box">
+        <button id="soundToggle">🔊</button>
+        <input type="range" id="volSlider" min="0" max="100" value="55">
+      </div>
+    </div>
+  </div>
+  <div class="main">
+    <div class="panel">
+      <div class="panel-head">📞 报警受理队列 <span class="tag" id="qTag">空闲</span></div>
+      <div class="panel-body" id="callQueue"></div>
+      <div style="padding:6px;border-top:1px solid #243a4e;flex-shrink:0">
+        <div class="btns">
+          <button class="btn btn-p" id="answerBtn" disabled>📞 接听</button>
+          <button class="btn btn-s" id="newCallBtn">➕ 来电</button>
+        </div>
+        <div style="font-size:.6rem;color:#3e5a72;text-align:center;margin-top:4px">超时30秒未接 = 漏接</div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-head">📋 接警单 <span class="tag" id="formNo">未受理</span></div>
+      <div class="panel-body">
+        <div class="form-row"><label>📨 警情来源</label><input id="callSource" disabled placeholder="119直拨 / 公安转派 / 医院转派"></div>
+        <div class="form-row"><label>📝 转派说明</label><input id="transferNote" disabled placeholder="转派单位说明"></div>
+        <div class="form-row"><label>🔥 火警地址</label><input id="fireAddress" disabled placeholder="等待接听..."></div>
+        <div class="row2">
+          <div class="form-row"><label>🏢 建筑类型</label><select id="buildingType" disabled>
+            <option>高层住宅</option><option>商业综合体</option><option>写字楼</option>
+            <option>工厂仓库</option><option>地下空间</option><option>学校</option>
+            <option>医院</option><option>石化企业</option><option>道路车辆</option><option>其他</option>
+          </select></div>
+          <div class="form-row"><label>🔥 燃烧物质</label><select id="fireMaterial" disabled>
+            <option>木材/纸张</option><option>电气设备</option><option>易燃液体</option>
+            <option>燃气</option><option>化工品</option><option>未知</option>
+          </select></div>
+        </div>
+        <div class="form-row"><label>📝 现场情况</label><textarea id="description" disabled placeholder="接听后填写..."></textarea></div>
+        <div class="row2">
+          <div class="form-row"><label>📞 报警电话</label><input id="contact" disabled placeholder="联系电话"></div>
+          <div class="form-row"><label>👥 被困人数</label><input id="trapped" type="number" min="0" value="0" disabled></div>
+        </div>
+        <div class="form-row"><label>📍 辖区消防中队</label><input id="jurisdiction" disabled placeholder="自动匹配"></div>
+        <div class="form-row"><label>🏥 辖区对接医院</label><input id="hospitalName" disabled placeholder="自动匹配"></div>
+        <div class="form-row"><label>🚔 辖区公安分局</label><input id="policeStationName" disabled placeholder="自动匹配"></div>
+        <div class="map-box" id="mapBox">
+          <div class="map-viewport" id="mapViewport">
+            <div class="map-tiles" id="mapTiles"></div>
+            <div id="mapMarkers"></div>
+          </div>
+          <div class="map-badge" id="mapBadge">📍 高德地图 · 等待警情定位</div>
+          <div class="map-zoom">
+            <button id="mapZoomIn" title="放大">＋</button>
+            <button id="mapZoomOut" title="缩小">－</button>
+          </div>
+        </div>
+        <div class="lv-bar">
+          <span style="font-size:.64rem;color:#7fa8c9">警情等级：</span>
+          <span class="lv-tag lv1" data-lv="1" style="background:#27ae60;color:#fff">一级</span>
+          <span class="lv-tag lv2" data-lv="2" style="background:#f39c12;color:#fff">二级</span>
+          <span class="lv-tag lv3" data-lv="3" style="background:#e74c3c;color:#fff">三级</span>
+        </div>
+        <div class="auto-hint" id="levelHint"></div>
+        <div class="auto-hint" id="assessHint" style="color:#8fb3cf;margin-top:2px"></div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-head">🚒 出动力量 <span class="tag" id="forceTag">待调度</span></div>
+      <div class="panel-body">
+        <div class="res-grid">
+          <div class="res-item"><label><input type="checkbox" id="waterTruck" disabled> 水罐车</label><span class="res-cnt">3</span></div>
+          <div class="res-item"><label><input type="checkbox" id="foamTruck" disabled> 泡沫车</label><span class="res-cnt">2</span></div>
+          <div class="res-item"><label><input type="checkbox" id="aerialTruck" disabled> 登高车</label><span class="res-cnt">1</span></div>
+          <div class="res-item"><label><input type="checkbox" id="ladderTruck" disabled> 云梯车</label><span class="res-cnt">1</span></div>
+          <div class="res-item"><label><input type="checkbox" id="rescueTruck" disabled> 抢险车</label><span class="res-cnt">2</span></div>
+          <div class="res-item"><label><input type="checkbox" id="hazmat" disabled> 防化车</label><span class="res-cnt">1</span></div>
+          <div class="res-item"><label><input type="checkbox" id="waterSupply" disabled> 供水车</label><span class="res-cnt">1</span></div>
+          <div class="res-item"><label><input type="checkbox" id="smokeTruck" disabled> 排烟车</label><span class="res-cnt">1</span></div>
+          <div class="res-item"><label><input type="checkbox" id="commandCar" disabled> 指挥车</label><span class="res-cnt">1</span></div>
+          <div class="res-item"><label><input type="checkbox" id="lightTruck" disabled> 照明车</label><span class="res-cnt">1</span></div>
+        </div>
+        <div class="coord-box">
+          <div class="ctitle">🚔 公安力量调度 <span class="tag police" id="policeTag">未调度</span></div>
+          <div class="coord-item"><label><input type="checkbox" id="pTraffic" disabled> 道路交通管控</label><span class="cstatus" id="psTraffic">未调度</span></div>
+          <div class="coord-item"><label><input type="checkbox" id="pOrder" disabled> 现场秩序维护</label><span class="cstatus" id="psOrder">未调度</span></div>
+          <div class="coord-item"><label><input type="checkbox" id="pEvac" disabled> 协助人员疏散</label><span class="cstatus" id="psEvac">未调度</span></div>
+          <div class="coord-item"><label><input type="checkbox" id="pJoint" disabled> 联合现场处置</label><span class="cstatus" id="psJoint">未调度</span></div>
+        </div>
+        <div class="coord-box med">
+          <div class="ctitle">🏥 医疗力量调度 <span class="tag med" id="medTag">未调度</span></div>
+          <div class="coord-item"><label><input type="checkbox" id="mAmbulance" disabled> 救护车调度</label><span class="cstatus" id="msAmbulance">未调度</span></div>
+          <div class="coord-item"><label><input type="checkbox" id="mDoctor" disabled> 现场急救力量</label><span class="cstatus" id="msDoctor">未调度</span></div>
+          <div class="coord-item"><label><input type="checkbox" id="mHospital" disabled> 医院接诊准备</label><span class="cstatus" id="msHospital">未调度</span></div>
+          <div class="coord-item"><label><input type="checkbox" id="mRescue" disabled> 重伤员转运</label><span class="cstatus" id="msRescue">未调度</span></div>
+        </div>
+        <div class="dispatch-box" id="dispatchBox"><div class="ph">接警后生成出动指令...</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="btns">
+    <button class="btn btn-g" id="dispatchBtn" disabled>🚨 下达出动指令</button>
+    <button class="btn btn-p" id="recommendFireBtn" disabled>🚒 消防自动评估</button>
+    <button class="btn btn-police" id="recommendPoliceBtn" disabled>🚔 公安自动评估</button>
+    <button class="btn btn-med" id="recommendMedBtn" disabled>🏥 医疗自动评估</button>
+    <button class="btn btn-s" id="resetBtn">🔄 重置系统</button>
+  </div>
+  <div class="panel" style="flex-shrink:0">
+    <div class="panel-head">📜 接警日志 <span class="tag" id="logTag">实时</span></div>
+    <div style="padding:0"><div class="log" id="logPanel"></div></div>
+  </div>
+</div>
+<script>
+(function(){
+'use strict';
+const $ = id => document.getElementById(id);
+const now = () => { const d=new Date(); return [d.getHours(),d.getMinutes(),d.getSeconds()].map(n=>n.toString().padStart(2,'0')).join(':'); };
+
+const MapEngine = (function(){
+  let zoom = 14, center = { lng: 122.0705, lat: 41.1218 };
+  let dragging = false, lastX = 0, lastY = 0;
+  const TILE = 256;
+  const AREA_COORDS = {
+    '兴隆台区': [122.0705, 41.1218], '双台子区': [122.0600, 41.1900],
+    '大洼区': [122.0700, 40.9960], '盘山县': [121.9900, 41.2400],
+    '辽东湾新区': [121.9600, 40.9300]
+  };
+  function lngLatToWorld(lng, lat, z){
+    const scale = Math.pow(2, z) * TILE;
+    const x = (lng + 180) / 360 * scale;
+    const sinLat = Math.sin(lat * Math.PI / 180);
+    const y = (0.5 - Math.log((1 + sinLat) / (1 - sinLat)) / (4 * Math.PI)) * scale;
+    return { x, y };
+  }
+  function worldToLngLat(x, y, z){
+    const scale = Math.pow(2, z) * TILE;
+    const lng = x / scale * 360 - 180;
+    const n = Math.PI - 2 * Math.PI * y / scale;
+    const lat = 180 / Math.PI * Math.atan(0.5 * (Math.exp(n) - Math.exp(-n)));
+    return { lng, lat };
+  }
+  function estimateCoords(address){
+    for(const key in AREA_COORDS){
+      if(address.includes(key)){
+        const [lng,lat] = AREA_COORDS[key];
+        return [lng + (Math.random()-0.5)*0.016, lat + (Math.random()-0.5)*0.016];
+      }
+    }
+    return [122.0705, 41.1218];
+  }
+  function renderTiles(){
+    const vp = $('mapViewport'), w = vp.clientWidth, h = vp.clientHeight;
+    const centerWorld = lngLatToWorld(center.lng, center.lat, zoom);
+    const tileContainer = $('mapTiles'); tileContainer.innerHTML = '';
+    const minX = Math.floor((centerWorld.x - w/2) / TILE) - 1;
+    const maxX = Math.floor((centerWorld.x + w/2) / TILE) + 1;
+    const minY = Math.floor((centerWorld.y - h/2) / TILE) - 1;
+    const maxY = Math.floor((centerWorld.y + h/2) / TILE) + 1;
+    const maxTile = Math.pow(2, zoom);
+    for(let tx = minX; tx <= maxX; tx++){
+      for(let ty = minY; ty <= maxY; ty++){
+        if(ty < 0 || ty >= maxTile) continue;
+        const ntx = ((tx % maxTile) + maxTile) % maxTile;
+        const img = document.createElement('img');
+        img.className = 'map-tile';
+        const s = ((tx + ty) % 4) + 1;
+        img.src = `https://webrd0${s}.is.autonavi.com/appmaptile?lang=zh_cn&size=1&scale=1&style=8&x=${ntx}&y=${ty}&z=${zoom}`;
+        img.style.left = (tx * TILE - centerWorld.x + w/2) + 'px';
+        img.style.top = (ty * TILE - centerWorld.y + h/2) + 'px';
+        tileContainer.appendChild(img);
+      }
+    }
+    renderMarkers(centerWorld, w, h);
+  }
+  let currentMarkers = [];
+  function renderMarkers(centerWorld, w, h){
+    const box = $('mapMarkers'); box.innerHTML = '';
+    currentMarkers.forEach(m=>{
+      const mw = lngLatToWorld(m.lng, m.lat, zoom);
+      const px = mw.x - centerWorld.x + w/2, py = mw.y - centerWorld.y + h/2;
+      const el = document.createElement('div');
+      el.className = 'map-marker ' + m.cls; el.textContent = m.label;
+      el.style.left = px + 'px'; el.style.top = py + 'px';
+      box.appendChild(el);
+    });
+  }
+  function update(call){
+    if(!call) return;
+    const [lng, lat] = estimateCoords(call.address || '');
+    center = { lng, lat };
+    currentMarkers = [
+      { lng, lat, label: '🔥 火警位置', cls: 'mk-fire' },
+      { lng: lng - 0.012, lat: lat + 0.007, label: '🚒 消防大队', cls: 'mk-station' },
+      { lng: lng + 0.010, lat: lat - 0.006, label: '🚔 公安分局', cls: 'mk-police' },
+      { lng: lng + 0.012, lat: lat + 0.008, label: '🏥 对接医院', cls: 'mk-med' }
+    ];
+    $('mapBadge').textContent = `📍 高德地图 · ${call.address}`;
+    renderTiles();
+  }
+  function setZoom(delta){ const next = Math.max(11, Math.min(18, zoom + delta)); if(next === zoom) return; zoom = next; renderTiles(); }
+  function initEvents(){
+    const vp = $('mapViewport');
+    vp.addEventListener('mousedown', e=>{ dragging = true; lastX = e.clientX; lastY = e.clientY; e.preventDefault(); });
+    window.addEventListener('mousemove', e=>{
+      if(!dragging) return;
+      const dx = e.clientX - lastX, dy = e.clientY - lastY; lastX = e.clientX; lastY = e.clientY;
+      const cw = lngLatToWorld(center.lng, center.lat, zoom);
+      const ll = worldToLngLat(cw.x - dx, cw.y - dy, zoom);
+      center = { lng: ll.lng, lat: ll.lat }; renderTiles();
+    });
+    window.addEventListener('mouseup', ()=>{ dragging = false; });
+    vp.addEventListener('touchstart', e=>{ if(e.touches.length === 1){ dragging = true; lastX = e.touches[0].clientX; lastY = e.touches[0].clientY; } }, {passive:true});
+    vp.addEventListener('touchmove', e=>{
+      if(!dragging || e.touches.length !== 1) return;
+      const dx = e.touches[0].clientX - lastX, dy = e.touches[0].clientY - lastY;
+      lastX = e.touches[0].clientX; lastY = e.touches[0].clientY;
+      const cw = lngLatToWorld(center.lng, center.lat, zoom);
+      const ll = worldToLngLat(cw.x - dx, cw.y - dy, zoom);
+      center = { lng: ll.lng, lat: ll.lat }; renderTiles(); e.preventDefault();
+    }, {passive:false});
+    vp.addEventListener('touchend', ()=>{ dragging = false; });
+    $('mapZoomIn').addEventListener('click', ()=> setZoom(1));
+    $('mapZoomOut').addEventListener('click', ()=> setZoom(-1));
+    window.addEventListener('resize', ()=> renderTiles());
+  }
+  function clear(){ center = { lng: 122.0705, lat: 41.1218 }; currentMarkers = []; $('mapBadge').textContent = '📍 高德地图 · 等待警情定位'; renderTiles(); }
+  return { initEvents, update, clear, renderTiles };
+})();
+
+const Audio = (function(){
+  let ctx=null, master=null, enabled=true, vol=.55;
+  let ringTimer=null, ambientOsc=null, ambientGain=null, ambientNoise=null, ambientNoiseGain=null;
+  function ensure(){
+    if(!ctx){ try{ ctx=new (window.AudioContext||window.webkitAudioContext)(); master=ctx.createGain(); master.gain.value=vol; master.connect(ctx.destination);}catch(e){} }
+    if(ctx && ctx.state==='suspended') ctx.resume();
+    return ctx;
+  }
+  function tone(f,d=.12,t='sine',v=.35,delay=0){
+    if(!enabled) return; const c=ensure(); if(!c) return;
+    const o=c.createOscillator(), g=c.createGain();
+    o.type=t; o.frequency.value=f;
+    const s=c.currentTime+delay;
+    g.gain.setValueAtTime(0,s); g.gain.linearRampToValueAtTime(v,s+.012);
+    g.gain.exponentialRampToValueAtTime(.0008,s+d);
+    o.connect(g); g.connect(master); o.start(s); o.stop(s+d+.03);
+  }
+  function dual(f1,f2,d=.16,v=.3){ if(!enabled) return; [f1,f2].forEach(f=>tone(f,d,'sine',v)); }
+  function phoneRingOnce(startDelay=0){
+    if(!enabled) return; const c=ensure(); if(!c) return;
+    const ring = (t0, dur) => {
+      [440,480].forEach(f=>{
+        const o=c.createOscillator(), g=c.createGain();
+        o.type='sine'; o.frequency.value=f;
+        g.gain.setValueAtTime(0,t0); g.gain.linearRampToValueAtTime(.24,t0+.015);
+        g.gain.setValueAtTime(.24,t0+dur-.03); g.gain.exponentialRampToValueAtTime(.0008,t0+dur);
+        o.connect(g); g.connect(master); o.start(t0); o.stop(t0+dur+.02);
+      });
+    };
+    const t=c.currentTime+startDelay; ring(t, .38); ring(t+.58, .38);
+  }
+  function startRing(){ if(!enabled || ringTimer) return; phoneRingOnce(0); ringTimer = setInterval(()=>{ if(enabled) phoneRingOnce(0); }, 2600); }
+  function stopRing(){ if(ringTimer){ clearInterval(ringTimer); ringTimer=null; } }
+  function answer(){ if(!enabled) return; dual(660,880,.12,.28); setTimeout(()=>dual(880,1100,.14,.22),130); }
+  function roger(){ if(!enabled) return; tone(600,.07,'square',.22,0); tone(800,.07,'square',.22,.09); tone(1000,.09,'square',.22,.18); }
+  function busy(){ if(!enabled) return; tone(480,.2,'sine',.25,0); tone(620,.2,'sine',.25,.3); tone(480,.2,'sine',.25,.6); tone(620,.2,'sine',.25,.9); }
+  function click(){ if(!enabled) return; tone(1200,.03,'square',.15); tone(600,.04,'sine',.12,.02); }
+  function ok(){ if(!enabled) return; dual(660,880,.11,.22); setTimeout(()=>dual(880,1100,.13,.18),120); }
+  function err(){ if(!enabled) return; tone(220,.25,'sawtooth',.28); tone(180,.25,'sawtooth',.2,.15); }
+  function alarmPulse(n=3, iv=.42){ if(!enabled) return; for(let i=0;i<n;i++){ tone(1400,.16,'square',.32,i*iv); tone(1000,.16,'square',.32,i*iv+.08); tone(1400,.16,'square',.32,i*iv+.16); } }
+  function siren(dur=2.8){
+    if(!enabled) return; const c=ensure(); if(!c) return;
+    const o=c.createOscillator(), g=c.createGain();
+    o.type='sawtooth'; const s=c.currentTime;
+    o.frequency.setValueAtTime(600, s);
+    o.frequency.linearRampToValueAtTime(1400, s+dur*0.18);
+    o.frequency.linearRampToValueAtTime(600, s+dur*0.36);
+    o.frequency.linearRampToValueAtTime(1400, s+dur*0.54);
+    o.frequency.linearRampToValueAtTime(600, s+dur*0.72);
+    o.frequency.linearRampToValueAtTime(1500, s+dur*0.95);
+    g.gain.setValueAtTime(0, s); g.gain.linearRampToValueAtTime(.28, s+.06);
+    g.gain.setValueAtTime(.28, s+dur*.85); g.gain.exponentialRampToValueAtTime(.0008, s+dur);
+    o.connect(g); g.connect(master); o.start(s); o.stop(s+dur+.05);
+  }
+  function policeSound(){ if(!enabled) return; tone(1100,.1,'sine',.26,0); tone(900,.1,'sine',.26,.12); tone(700,.12,'sine',.26,.24); }
+  function medSound(){ if(!enabled)
